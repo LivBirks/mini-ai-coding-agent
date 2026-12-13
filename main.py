@@ -3,8 +3,10 @@ from openai import OpenAI
 import argparse
 import os
 from prompts import system_prompt
-from call_function import available_functions
+from call_function import available_functions, call_function
 import json
+from call_model import call_model
+import sys
 
 
 def main():
@@ -29,29 +31,12 @@ def main():
         {"role": "user", "content": args.user_prompt},
     ]
 
-    response = client.chat.completions.create(
-        model="openrouter/free",
-        messages=messages,
-        tools=available_functions,
-    )
-
-    if not response.usage:
-        raise RuntimeError("Could not find usage data")
-
-    message = response.choices[0].message
-
-    if message.tool_calls:
-        for tool_call in message.tool_calls:
-            function_args = json.loads(tool_call.function.arguments or "{}")
-            print(f"Calling function: {tool_call.function.name}({function_args})")
-
-    if not message.tool_calls:
-        print(message.content)
-
-    if args.verbose:
-        print(
-            f"User prompt: {args.user_prompt}\nPrompt tokens: {response.usage.prompt_tokens}\nResponse tokens: {response.usage.completion_tokens}"
-        )
+    for call_i in range(20):
+        complete = call_model(client, messages, args)
+        if complete:
+            break
+        if call_i == 19 and not complete:
+            sys.exit(status=1)
 
 
 if __name__ == "__main__":
