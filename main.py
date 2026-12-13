@@ -3,6 +3,8 @@ from openai import OpenAI
 import argparse
 import os
 from prompts import system_prompt
+from call_function import available_functions
+import json
 
 
 def main():
@@ -30,12 +32,21 @@ def main():
     response = client.chat.completions.create(
         model="openrouter/free",
         messages=messages,
+        tools=available_functions,
     )
 
     if not response.usage:
         raise RuntimeError("Could not find usage data")
 
-    print(response.choices[0].message.content)
+    message = response.choices[0].message
+
+    if message.tool_calls:
+        for tool_call in message.tool_calls:
+            function_args = json.loads(tool_call.function.arguments or "{}")
+            print(f"Calling function: {tool_call.function.name}({function_args})")
+
+    if not message.tool_calls:
+        print(message.content)
 
     if args.verbose:
         print(
