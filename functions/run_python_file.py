@@ -1,13 +1,16 @@
 import os
 import subprocess
 
+
 def run_python_file(
     working_directory: str, file_path: str, args: list[str] | None = None
 ) -> str:
     try:
         wd_abs_path = os.path.abspath(working_directory)
         target_dir_path = os.path.normpath(os.path.join(wd_abs_path, file_path))
-        valid_target_dir = os.path.commonpath([wd_abs_path, target_dir_path]) == wd_abs_path
+        valid_target_dir = (
+            os.path.commonpath([wd_abs_path, target_dir_path]) == wd_abs_path
+        )
         if not valid_target_dir:
             return f'Error: Cannot execute "{file_path}" as it is outside the permitted working directory'
         if not os.path.isfile(target_dir_path):
@@ -18,16 +21,15 @@ def run_python_file(
         if args:
             command.extend(args)
         completed_process_obj = subprocess.run(
-            args=command,
-            cwd=wd_abs_path,
-            capture_output=True,
-            text=True,
-            timeout=30
+            args=command, cwd=wd_abs_path, capture_output=True, text=True, timeout=30
         )
         output_string = ""
         if completed_process_obj.returncode != 0:
             output_string += "Process exited with code X"
-        if completed_process_obj.stdout == None and completed_process_obj.stderr == None:
+        if (
+            completed_process_obj.stdout == None
+            and completed_process_obj.stderr == None
+        ):
             output_string += "No output produced"
         if completed_process_obj.stdout:
             output_string += f"STDOUT: {completed_process_obj.stdout}"
