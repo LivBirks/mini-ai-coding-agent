@@ -48,7 +48,7 @@ schema_run_python_file = {
             "properties": {
                 "args": {
                     "description": "Arguments to give when running command.",
-                    "items": "string",
+                    "items": {"type": "string"},
                     "type": "array",
                 },
                 "file_path": {
